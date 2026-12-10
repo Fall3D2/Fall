@@ -265,6 +265,28 @@
         });
     }).observe(main, { childList: true });
 
+  /* ---------- pointer spotlight on cards (mouse only) ---------- */
+  if (matchMedia("(hover:hover) and (pointer:fine)").matches) {
+    let lit = null, ev = null, queued = 0;
+    const paint = () => {
+      queued = 0;
+      const el = ev.target.closest?.(".spot");
+      if (lit && lit !== el) lit.classList.remove("lit");
+      lit = el;
+      if (!el || !on()) return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--mx", ev.clientX - r.left + "px");
+      el.style.setProperty("--my", ev.clientY - r.top + "px");
+      el.classList.add("lit");
+    };
+    addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      ev = e;
+      if (!queued) queued = requestAnimationFrame(paint);
+    }, { passive: true });
+    document.addEventListener("pointerleave", () => lit?.classList.remove("lit"));
+  }
+
   window.FallMotion = { view, themeSwap, pop, celebrate, enter };
   addEventListener("load", () => requestAnimationFrame(() => enter()), { once: true });
   if (document.readyState === "complete") requestAnimationFrame(() => enter());

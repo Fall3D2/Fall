@@ -1099,13 +1099,13 @@
     "use strict";
     const c = {
         estoa: {
-          name: "Horizonte",
-          description: "Claro · azul do céu e branco das nuvens",
+          name: "Geleira",
+          description: "Claro · gelo, névoa e colinas em teal",
           light: !0,
         },
         hades: {
-          name: "Cometa",
-          description: "Escuro · noite azul e rastro do cometa",
+          name: "Aurora",
+          description: "Escuro · noite teal com aurora em movimento",
           light: !1,
         },
       },
@@ -1424,43 +1424,43 @@ ${xe.join(`
       Z = {
         Biologia: {
           icon: "caduceus",
-          color: "#12b886",
+          color: "#00a888",
           deity: "Asclépio",
           glyph: "Vida e cura",
         },
         Química: {
           icon: "forge",
-          color: "#0ea5e9",
+          color: "#6a4ce2",
           deity: "Hefesto",
           glyph: "Forja da matéria",
         },
         Matemática: {
           icon: "compass",
-          color: "#4f6bff",
+          color: "#257de0",
           deity: "Atena",
           glyph: "Sabedoria e lógica",
         },
         Física: {
           icon: "bolt",
-          color: "#7c5cff",
+          color: "#e24d8b",
           deity: "Zeus",
           glyph: "Forças da natureza",
         },
         História: {
           icon: "scroll",
-          color: "#f59f00",
+          color: "#d28e05",
           deity: "Clio",
           glyph: "Memória dos tempos",
         },
         Geografia: {
           icon: "trident",
-          color: "#20c997",
+          color: "#0a9a23",
           deity: "Posêidon",
           glyph: "Terra e mares",
         },
         Linguagens: {
           icon: "lyre",
-          color: "#e8590c",
+          color: "#f47230",
           deity: "Apolo",
           glyph: "Expressão",
         },
@@ -1484,7 +1484,7 @@ ${xe.join(`
         },
         Anki: {
           icon: "owl",
-          color: "#3b82f6",
+          color: "#1f8a95",
           deity: "Atena",
           glyph: "Memória",
         },
@@ -2073,7 +2073,7 @@ ${xe.join(`
         ["dashboard", "Hoje", "calendar"],
         ["weeks", "Trilha", "compass"],
         ["modules", "Módulos", "book"],
-        ["spin", "Spintests", "bolt"],
+        ["performance", "Gráficos", "chart"],
       ];
       ((A("#mobileDock").innerHTML =
         `<div class="dock-inner">` +
@@ -2082,7 +2082,8 @@ ${xe.join(`
             ([a, r, n]) =>
               `<button type="button" data-act="nav" data-view="${a}"${a === s.ui.view ? ' aria-current="page"' : ""}>${oi(k(n))}<span>${r}</span></button>`,
           )
-          .join("") +
+          .join("")
+          .replace(/(<\/button>)(?=<button[^>]*data-view="modules")/, `$1<button type="button" class="dock-add" data-act="add" aria-label="Nova tarefa">${k("plus")}</button>`) +
         `<button type="button" data-act="toggle-nav" aria-controls="sidebar" aria-label="Abrir menu completo">${oi(k("menu"))}<span>Mais</span></button></div>`),
         (A("#topbar").innerHTML =
           `<div class="breadcrumbs"><button type="button" class="btn iconbtn nav-toggle" aria-controls="sidebar" aria-expanded="${!e}" data-act="toggle-nav" aria-label="${e ? "Mostrar menu" : "Ocultar menu"}">${k("menu")}</button><div class="crumb"><span class="breadcrumb-label">UERJ 2028</span><strong>${i}</strong></div></div>
@@ -2515,7 +2516,7 @@ ${xe.join(`
           : "";
       return `<section class="agenda-panel" aria-labelledby="agenda-${e.date}"><header class="agenda-date"><div><h2 id="agenda-${e.date}">${a}</h2><p>${r}${n ? ` · ${C(n)}` : ""}</p></div><div class="agenda-date-actions"><span class="day-count">${t.done} de ${t.total} concluídas</span>${i ? P("Concluir dia", "complete-day", t.done === t.total ? "disabled" : "", "small outline") : ""}</div></header>${Ai}<div class="schedule agenda-schedule${H.length && Me ? " with-periods" : ""}">${hi}</div>${pi}</section>`;
     }
-    function ji(e, i, t, o, ct0) {
+    function ji(e, i, t, o, ct0, vz) {
       const a = ue(i),
         r = ee(i.tasks).find((v) => !c.isDone(v, s)),
         n = L.spin.find(
@@ -2542,7 +2543,7 @@ ${xe.join(`
                 " de " +
                 Me +
                 " atividades concluídas";
-            return `<button type="button" class="hist-day calendar-open-day" data-act="day" data-date="${v.date}" ${v.outside ? "disabled" : ""} aria-label="${D(hi)}" title="${D(hi)}">
+            return `<button type="button" class="hist-day calendar-open-day" data-act="day" data-date="${v.date}" ${v.outside ? "disabled" : ""} aria-label="${D(hi)}" data-tip-v="${be} de ${Me} feitas" data-tip-l="${D(F[H] + ", " + b(v.date))}" style="--d:${H}">
         <span class="hist-num">${Me}</span><span class="hist-well"><i style="height:${(100 * Me) / p}%"><b style="height:${Me ? (100 * be) / Me : 0}%"></b></i></span><span>${F[H].slice(0, 3)}</span></button>`;
           })
           .join(""),
@@ -2559,17 +2560,19 @@ ${xe.join(`
       <div class="hero-actions"><a class="btn primary" href="#planejamento">${k("calendar")} Ver cronograma</a><button type="button" class="btn glass" data-act="add">${k("plus")} Nova tarefa</button></div></div>
       <div class="hero-count" role="img" aria-label="${cd.days} dias até o ${cd.label}"><span class="count-num" data-count="${cd.days}">${cd.days}</span><span class="count-unit">dias até o ${cd.label}</span><small>${b(cd.date)} · data de referência</small></div></header>
       <div class="atlas-instruments" role="region" aria-label="Indicadores da agenda">
-      <button class="atlas-tile atlas-next calendar-open-day" data-act="day" data-date="${i.date}">
+      <button class="atlas-tile atlas-next calendar-open-day spot" data-act="day" data-date="${i.date}">
       <span class="tile-name">${Pe("calendario")} ${i.date === x() ? "Hoje" : "Dia selecionado"} <b class="tile-go">${k("right")}</b></span><strong class="next-day">${F[c.weekday(i.date)]}</strong>
       <span class="next-date">${b(i.date)} · ${a.total ? `${a.total} atividades` : "sem atividades"}</span>
       <span class="daily-load" aria-hidden="true"><i style="--p:${Q(a.done, a.total)}%"></i></span>
       <span class="daily-counts"><span><b>${a.done}</b> feitas</span><span><b>${pend}</b> ${pend === 1 ? "pendente" : "pendentes"}</span></span><small class="next-up">${r ? `<em>A seguir</em>${C(de.taskName(r))}` : a.total ? "<em>Pronto</em>Dia concluído" : "<em>Livre</em>Dia sem atividades"}</small></button>
-      <section class="atlas-tile atlas-progress"><h2 class="tile-name">${Pe("dados")} Progresso semanal</h2>
+      <div class="notch-wrap atlas-progress"><i class="notch-shadow" aria-hidden="true"><i></i></i><section class="atlas-tile notch spot"><h2 class="tile-name">${Pe("dados")} Progresso semanal</h2>
       <div class="dial-line"><div class="atlas-dial ring big" style="--fraction:${t.percent}%"><span><strong>${t.percent}</strong><small>%</small></span></div>
-      <div class="dial-legend"><span class="lg done"><b>${t.done}</b> feitas</span><span class="lg todo"><b>${t.total - t.done}</b> restantes</span>${t.complete ? `<span class="pill green">${k("laurel")} Semana concluída</span>` : ""}</div></div></section>
-      <section class="atlas-tile atlas-volume"><h2 class="tile-name">${Pe("dados")} Atividades por dia</h2>
+      <div class="dial-legend"><span class="lg done"><b>${t.done}</b> feitas</span><span class="lg todo"><b>${t.total - t.done}</b> restantes</span>${t.complete ? `<span class="pill green">${k("laurel")} Semana concluída</span>` : ""}</div></div></section><button type="button" class="notch-go" data-act="nav" data-view="weeks" aria-label="Abrir trilha anual">${k("right")}</button></div>
+      <div class="notch-wrap top atlas-trend"><i class="notch-shadow" aria-hidden="true"><i></i></i><section class="atlas-tile notch spot"><h2 class="tile-name">${Pe("dados")} Ritmo do ano <small class="tile-sub">% concluída por semana</small></h2>${vz?.trend || ""}</section><button type="button" class="notch-go" data-act="nav" data-view="performance" aria-label="Ver desempenho completo">${k("right")}</button></div>
+      <section class="atlas-tile atlas-mix spot"><h2 class="tile-name">${Pe("tempo")} Carga da semana</h2>${vz?.donut || ""}</section>
+      <section class="atlas-tile atlas-volume spot"><h2 class="tile-name">${Pe("dados")} Atividades por dia</h2>
       <div class="atlas-hist">${f}</div><small class="hist-legend"><i class="lg-all"></i>Planejadas <i class="lg-done"></i>Feitas</small></section>
-      <section class="atlas-tile atlas-tests"><h2 class="tile-name">${Pe("prova")} Simulados da semana</h2>
+      <section class="atlas-tile atlas-tests spot"><h2 class="tile-name">${Pe("prova")} Simulados da semana</h2>
       <div class="tests-list">${d.map((v) => q(v.date, v.subject)).join("") || `<p class="tests-empty">${e.spintest ? "Semana de Spintest" : "Sem simulado previsto"}</p>`}</div>
       ${n ? `<button class="atlas-spin" data-act="spin-open" data-cycle="${D(n.id)}">${k("bolt")}<span>Spintest · ${b(n.saturday)} e ${b(n.sunday)}</span>${k("right")}</button>` : ""}</section>
       ${o}</div><nav class="study-shortcuts" aria-label="Atalhos de estudo">
@@ -2729,6 +2732,27 @@ ${xe.join(`
       const q = i.querySelector(".week-strip");
       q !== S.node && q.replaceWith(S.node);
     }
+    function Vt() {
+      const td = x();
+      let cur = 1;
+      const wk = L.weeks.map((w) => {
+        const all = w.tasks || [],
+          dn = all.filter((q) => c.isDone(q, s)).length,
+          fut = w.start > td;
+        fut || (cur = w.number);
+        return { n: w.number, pct: Q(dn, all.length), done: dn, total: all.length, range: b(w.start) + " a " + b(w.end), future: fut };
+      });
+      return { wk, cur };
+    }
+    function Vz(t) {
+      const FC = window.FallCharts;
+      if (!FC) return null;
+      const { wk, cur } = Vt();
+      return {
+        trend: FC.trend(wk, cur, { id: "d" }),
+        donut: FC.donut(ee(t.days.flatMap((d) => d.tasks || [])).map((q) => ({ subject: q.subject, minutes: q.minutes }))),
+      };
+    }
     function Et(e) {
       const i = h(),
         t = g(),
@@ -2749,7 +2773,7 @@ ${xe.join(`
         f = `${Ke("Atividades da semana", o.done + "<span>/" + o.total + "</span>", o.percent + "% realizadas", "checklist", "#ba9bff", o.percent, !0)}${Ke("Carga dos dias úteis", c.duration(t.capacity), c.duration(d) + " concluídas na grade", "clock", "#61d5f7", Q(d, t.capacity), !0)}${Ke("Pendências", ve.pending.length + "<span> atividades</span>", ve.pending.length ? "Para recuperar" : "Tudo em dia", "bolt", "#ffd078", null, !0)}${Ke("Módulos concluídos", r + "<span>/" + G.modules.length + "</span>", "Do catálogo completo", "laurel", "#65e4b1", Q(r, G.modules.length), !0)}`;
       Ti(t);
       const q = A("#main"),
-        v = ji(t, i, o, f, { days: p, label: m[0], date: m[1] }),
+        v = ji(t, i, o, f, { days: p, label: m[0], date: m[1] }, Vz(t)),
         H = qi(t, o, i),
         be = q.lastElementChild;
       (be?.id === "planejamento"
@@ -3118,6 +3142,7 @@ ${xe.join(`
           "Acompanhe as horas feitas, os módulos dominados e a evolução dos Spintests.",
         ) +
         `<div class="metric-grid">${Ke("Dias com estudo", r, "Com ao menos uma atividade feita", "calendar", "#72baff")}${Ke("Conteúdos completos", i.length + "<span>/" + e.length + "</span>", "Trilha ativa", "checklist", "#ba9bff", Q(i.length, e.length))}${Ke("Horas de conteúdo", c.duration(t), "Aulas e listas concluídas", "clock", "#65e4b1")}${Ke("Spintests", a + "<span>/" + L.spin.length * 2 + "</span>", "Três níveis, correção e Anki", "bolt", "#ffd078", Q(a, L.spin.length * 2))}</div>
+      <section class="card section-card perf-charts"><div class="perf-trend"><h2>Ritmo semana a semana</h2><p class="muted">Passe o cursor ou use as setas; clique para abrir a semana.</p>${window.FallCharts ? FallCharts.trend(Vt().wk, Vt().cur, { id: "p", big: !0 }) : ""}</div><div class="perf-mix"><h2>Horas concluídas por matéria</h2><p class="muted">Todo o plano até hoje</p>${window.FallCharts ? FallCharts.donut(L.days.flatMap((n) => ee(n.tasks || [])).map((n) => ({ subject: n.subject, minutes: c.taskCompletedMinutes(n, s) })), { caption: "concluídas", empty: "Nenhuma hora concluída ainda." }) : ""}</div></section>
       <section class="card section-card"><h2>Progresso por matéria</h2><p class="muted">${o}/${G.modules.length} módulos completos · catálogo coletado</p>${c.SUBS.map(
         (n) => {
           const d = xi(n);
