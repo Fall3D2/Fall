@@ -927,3 +927,37 @@ html.vt-theme::view-transition-old(root),html.vt-theme::view-transition-new(root
 }
 html.no-motion *,html.no-motion *::before,html.no-motion *::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
 html.no-motion ::view-transition-group(*),html.no-motion ::view-transition-old(*),html.no-motion ::view-transition-new(*){animation:none!important}
+
+/* Rendering budget: the week agenda (~2 400 elements) and the rail start below the fold.
+   The browser skips their layout and paint until they near the viewport; "auto" remembers
+   the real height once seen, so the scrollbar does not jump on later visits. */
+.week-panel{content-visibility:auto;contain-intrinsic-size:auto 1400px}
+.rail-box{content-visibility:auto;contain-intrinsic-size:auto 420px}
+/* Each day of the horizontal agenda renders only when it scrolls into reach, so the
+   panel arriving on screen lays out one or two days instead of the whole week. */
+.calendar-day{content-visibility:auto;contain-intrinsic-size:auto 230px auto 360px}
+
+/* ---------- round 3: chrome and motion ---------- */
+/* Top bar: frosted glass, so content scrolling underneath stops showing through as ghost text. */
+.topbar{background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
+body.scrolled .topbar{background:color-mix(in srgb,var(--bg) 86%,transparent)}
+@media (max-width:720px){.topbar,body.scrolled .topbar{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--bg) 97%,transparent)}}
+/* Reading progress: a hairline under the top bar, driven by the scroll position (no JS). */
+@supports (animation-timeline:scroll()){
+  .topbar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--grad);transform-origin:0 50%;transform:scaleX(0);animation:fs-read linear both;animation-timeline:scroll(root block);pointer-events:none}
+  @keyframes fs-read{to{transform:scaleX(1)}}
+}
+/* Sidebar: one pill slides between items. */
+#sideNav{position:relative}
+#sideNav .nav-pill{position:absolute;left:0;top:0;z-index:0;border-radius:14px;background:var(--grad);box-shadow:0 10px 22px -12px var(--accent);pointer-events:none;opacity:0;transition:transform .55s var(--spring),width .3s var(--ease),height .3s var(--ease),opacity .2s}
+#sideNav .navitem{z-index:1}
+#sideNav.has-pill .navitem{transition:background-color .2s,color .3s var(--ease) .12s,transform .2s var(--ease)}
+#sideNav.has-pill .navitem.active{background:transparent;box-shadow:none}
+#sideNav .navitem.active .glass-icon{transform:scale(1.06)}
+/* During a page change the sidebar is shown live (not as a frozen snapshot), so the pill's own transition plays under the labels. */
+.side-panel{view-transition-name:side}
+html.vt-theme .side-panel{view-transition-name:none}
+::view-transition-old(side){display:none}
+::view-transition-new(side){animation:none}
+html.no-motion #sideNav .nav-pill{transition:none}
+@media (prefers-reduced-motion:reduce){#sideNav .nav-pill{transition:none}}

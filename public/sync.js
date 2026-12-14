@@ -3,41 +3,35 @@ const key="olimpo-cloud-base-v1";
 let returning=false, requested=false;
 try{ returning=!!localStorage.getItem(key); }catch{}
 button.onclick=()=>{requested=true;};
-// A new device can use the planner before the account libraries arrive.
-if(!returning){
- await new Promise(resolve=>{
-   let timer, nearby;
-   const afterLoad=()=>{timer=setTimeout(start,3000);};
-   const start=()=>{
-     clearTimeout(timer);
-     nearby?.disconnect();
-     window.removeEventListener("load",afterLoad);
-     button.removeEventListener("pointerdown",start);
-     button.removeEventListener("focus",start);
-     resolve();
-   };
-   if("IntersectionObserver" in window){
-     nearby=new IntersectionObserver(entries=>{
-       if(entries.some(entry=>entry.isIntersecting))start();
-     },{rootMargin:"600px"});
-     nearby.observe(button);
-   }
-   if(document.readyState==="complete")afterLoad();
-   else window.addEventListener("load",afterLoad,{once:true});
-   button.addEventListener("pointerdown",start,{once:true});
-   button.addEventListener("focus",start,{once:true});
- });
-}
-const [{initializeApp},{getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut},config]=await Promise.all([
+// The account libraries wait until the planner is idle (or the person reaches for
+// the button), so they never compete with the first render.
+await new Promise(resolve=>{
+ let done=false, timer;
+ const start=()=>{
+  if(done)return; done=true;
+  clearTimeout(timer);
+  button.removeEventListener("pointerdown",start);
+  button.removeEventListener("focus",start);
+  resolve();
+ };
+ const idle=()=>"requestIdleCallback" in window?requestIdleCallback(start,{timeout:4000}):start();
+ const afterLoad=()=>{timer=setTimeout(idle,returning?600:3000);};
+ if(document.readyState==="complete")afterLoad();
+ else window.addEventListener("load",afterLoad,{once:true});
+ button.addEventListener("pointerdown",start,{once:true});
+ button.addEventListener("focus",start,{once:true});
+});
+const [{initializeApp},{initializeAuth,indexedDBLocalPersistence,browserLocalPersistence,browserSessionPersistence,browserPopupRedirectResolver,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut},config]=await Promise.all([
  import("https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js"),
  import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js"),
  fetch("firebase-config.json").then(response=>response.json())
 ]);
 const app=initializeApp(config);
-const auth=getAuth(app), email="social.pedrofaria@gmail.com";
+// No resolver here: the Google popup code (~400 KB) loads only when someone signs in.
+const auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence,browserSessionPersistence]}), email="social.pedrofaria@gmail.com";
 const provider=new GoogleAuthProvider();
 provider.setCustomParameters({login_hint:email,prompt:"select_account"});
-button.onclick=async()=>{try{if(auth.currentUser)await signOut(auth);else await signInWithPopup(auth,provider)}catch{status.textContent="Falha no login. Permita a janela do Google e tente novamente."}};
+button.onclick=async()=>{try{if(auth.currentUser)await signOut(auth);else await signInWithPopup(auth,provider,browserPopupRedirectResolver)}catch{status.textContent="Falha no login. Permita a janela do Google e tente novamente."}};
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 function merge(base,local,remote){
  if(same(base,local))return remote;

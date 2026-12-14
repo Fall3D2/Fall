@@ -16,13 +16,16 @@ mkdirSync(out, { recursive: true });
 const jsSrc = ["src/charts.js", "src/app.js", "src/motion.js", "src/shader.js"].map((f) => readFileSync(join(root, f), "utf8")).join("\n;");
 const js = (await transform(jsSrc, { minify: true, target: "es2020", legalComments: "none" })).code;
 const css = (await transform(readFileSync(join(root, "src/styles.css"), "utf8"), { loader: "css", minify: true })).code;
-const jsName = `app.${hash(js)}.js`, cssName = `app.${hash(css)}.css`;
+// The 240 KB catalog changes rarely: its own file keeps it cached across app updates.
+const data = (await transform(readFileSync(join(root, "src/data.js"), "utf8"), { minify: true, target: "es2020" })).code;
+const jsName = `app.${hash(js)}.js`, cssName = `app.${hash(css)}.css`, dataName = `data.${hash(data)}.js`;
 writeFileSync(join(out, jsName), js);
+writeFileSync(join(out, dataName), data);
 writeFileSync(join(out, cssName), css);
 writeFileSync(join(out, "index.html"),
-  readFileSync(join(root, "src/index.html"), "utf8").replace("__JS__", jsName).replace("__CSS__", cssName));
+  readFileSync(join(root, "src/index.html"), "utf8").replace("__DATA__", dataName).replace("__JS__", jsName).replace("__CSS__", cssName));
 
 for (const f of ["favicon.svg", "sync.js", "firebase-config.json", "pedro-fall.webp", "outfit.woff2", "outfit-pt.woff2",
   "wall-light.webp", "wall-light-m.webp", "wall-dark.webp", "wall-dark-m.webp"])
   copyFileSync(join(root, f), join(out, f));
-console.log("built", jsName, (js.length / 1024).toFixed(0) + " KB", cssName, (css.length / 1024).toFixed(0) + " KB");
+console.log("built", dataName, (data.length / 1024).toFixed(0) + " KB", jsName, (js.length / 1024).toFixed(0) + " KB", cssName, (css.length / 1024).toFixed(0) + " KB");

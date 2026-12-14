@@ -287,6 +287,39 @@
     document.addEventListener("pointerleave", () => lit?.classList.remove("lit"));
   }
 
+  /* ---------- sliding highlight behind the active sidebar item ---------- */
+  // One pill moves between items instead of each item lighting up on its own.
+  // Inside a view transition it carries its own name, so the browser morphs it.
+  const nav = document.querySelector("#sideNav");
+  if (nav) {
+    const pill = document.createElement("span");
+    pill.className = "nav-pill";
+    pill.setAttribute("aria-hidden", "true");
+    let placed = false, raf = 0;
+    const place = () => {
+      raf = 0;
+      const a = nav.querySelector(".navitem.active");
+      if (!a) { pill.style.opacity = "0"; return; }
+      if (!pill.isConnected) nav.prepend(pill);
+      if (!placed || !on()) pill.style.transition = "none";
+      pill.style.transform = `translate(${a.offsetLeft}px,${a.offsetTop}px)`;
+      pill.style.width = a.offsetWidth + "px";
+      pill.style.height = a.offsetHeight + "px";
+      pill.style.opacity = "1";
+      nav.classList.add("has-pill");
+      if (!placed || !on()) { pill.offsetWidth; pill.style.transition = ""; }
+      placed = true;
+    };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(place); };
+    new MutationObserver((list) => {
+      // ignore our own style writes on the pill
+      if (list.some((m) => m.target !== pill)) queue();
+    }).observe(nav, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+    addEventListener("resize", queue, { passive: true });
+    document.fonts?.ready.then(queue);
+    queue();
+  }
+
   window.FallMotion = { view, themeSwap, pop, celebrate, enter };
   addEventListener("load", () => requestAnimationFrame(() => enter()), { once: true });
   if (document.readyState === "complete") requestAnimationFrame(() => enter());
